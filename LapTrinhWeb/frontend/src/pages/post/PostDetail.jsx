@@ -8,8 +8,14 @@ export default function Post() {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        const token = localStorage.getItem("token");
         const response = await fetch(
-          `http://localhost:8000/posts/${slug}`
+          `http://localhost:8000/posts/${slug}`,
+          {
+            headers: {
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+          }
         );
         if (!response.ok) {
           throw new Error("Lỗi kết nối");
@@ -25,10 +31,14 @@ export default function Post() {
 
   const handleSubmitComment = async (commentText) =>{
     try {
+      const token = localStorage.getItem("token");
       alert("Gửi bình luận:", commentText);
-      const response = await fetch("http://localhost:8000/api/comments",{
+      const response = await fetch(`http://localhost:8000/api/comments/${slug}`,{
         method : "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ cmt: commentText }),
       }); 
       if(response.ok){
@@ -54,7 +64,7 @@ export default function Post() {
           handleSubmitComment(comment);
         }}>
         <Comment comment={comment} setComment={setComment} />
-        <button> Bình luận</button>
+        <button type="submit"> Bình luận</button>
       </form>
     </div>
   );

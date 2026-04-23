@@ -13,5 +13,10 @@ const PostSchema = new mongoose.Schema({
 		type: String,
 		required: [true, "Please provide a description!"],
 	},
+	comment: [
+		{
+			type: String,
+		}
+	]
 });
 module.exports = mongoose.models.Posts || mongoose.model("Posts", PostSchema);

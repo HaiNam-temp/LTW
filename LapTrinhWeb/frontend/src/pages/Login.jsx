@@ -17,14 +17,20 @@ export default function Login({ onLog }) {
   const navigate = useNavigate();
   const onSubmit = async (data) => {
     try {
-      const response = await fetch("https://8lhw65-8080.csb.app/api/login", {
+      const response = await fetch("http://localhost:8000/api/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
       });
+      
       if (response.ok) {
+        const result = await response.json();
+        if (result?.token) {
+          localStorage.setItem("token", result.token);
+        }
+
         onLog && onLog({ username: data.username });
         navigate("/stats");
         alert("Đăng nhập thành công");

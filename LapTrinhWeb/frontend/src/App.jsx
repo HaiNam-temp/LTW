@@ -21,12 +21,16 @@ import NoMatch from "./pages/Nomatch.jsx";
 import Post from "./pages/post/PostDetail.jsx";
 import ProtectedRouter from "./component/ProtectedRouter.jsx";
 import NewPost from "./pages/post/NewPost.jsx";
-
+import Users from "./pages/post/Users.jsx";
 export function AppLayout() {
-  const [user, setUser] = useState();
+  const [user, setUser] = useState(() => {
+    const token = localStorage.getItem("token");
+    return token ? { token } : null;
+  });
   const navigate = useNavigate();
   const logout = () => {
     setUser(null);
+    localStorage.removeItem("token");
     navigate("/");
   };
   return (
@@ -37,6 +41,9 @@ export function AppLayout() {
         </Link>
         <Link to="/posts" style={{ padding: 5 }}>
           Posts
+        </Link>
+         <Link to="/users" style={{ padding: 5 }}>
+          Users
         </Link>
         {user && (
           <Link to="/newpost" style={{ padding: 5 }}>
@@ -63,8 +70,15 @@ export function AppLayout() {
 
       <Routes>
         <Route path="/" element={<Home />} />
-
-        <Route path="/posts" element={<Posts />}>
+        <Route path="/users" element={<Users />} />
+        <Route
+          path="/posts"
+          element={
+            <ProtectedRouter user={user}>
+              <Posts />
+            </ProtectedRouter>
+          }
+        >
           <Route index element={<PostLists />} />
           <Route path=":slug" element={<Post />} />
         </Route>

@@ -5,7 +5,12 @@ export default function PostLists() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch(`http://localhost:8000/posts`);
+        const token = localStorage.getItem("token");
+        const response = await fetch(`http://localhost:8000/posts`, {
+          headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        });
 
         if (!response.ok) {
           throw new Error("Lỗi kết nối...");
